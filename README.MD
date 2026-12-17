@@ -13,6 +13,10 @@ NoteService is a .NET 11 controller-based REST API for creating and managing not
 - Serilog writes structured request and exception events to the console; levels are configurable in `appsettings.json`. Error responses include a trace ID for log correlation.
 - In Development, OpenAPI JSON and Scalar UI are enabled. Browse to the service root to open Scalar.
 
+## Security note
+
+Entra ID authentication and authorization are intentionally disabled, and every API endpoint is currently anonymous. Do not expose this service to an untrusted or public network until authentication and authorization are enabled; restrict access with a private network or trusted API gateway in the meantime.
+
 ## Run locally
 
 ```powershell
