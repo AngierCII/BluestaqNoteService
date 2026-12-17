@@ -9,10 +9,12 @@ namespace NoteService.Api.Controllers;
 public sealed class LookupsController(INoteService notes) : ControllerBase
 {
     [HttpGet("note-types")]
+    [ProducesResponseType(typeof(IReadOnlyList<LookupResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<LookupResponse>>> GetNoteTypes(CancellationToken cancellationToken) =>
         Ok(await notes.GetNoteTypesAsync(cancellationToken));
 
     [HttpGet("note-groups")]
+    [ProducesResponseType(typeof(IReadOnlyList<LookupResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<LookupResponse>>> GetNoteGroups(CancellationToken cancellationToken) =>
         Ok(await notes.GetNoteGroupsAsync(cancellationToken));
 }

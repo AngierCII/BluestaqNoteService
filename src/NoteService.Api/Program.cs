@@ -1,17 +1,20 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NoteService.Api.Data;
+using NoteService.Api.OpenApi;
 using NoteService.Api.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddSchemaTransformer<NoteOpenApiSchemaTransformer>());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContext<NoteDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Notes") ?? "Data Source=notes.db"));
 builder.Services.AddScoped<INoteRepository, NoteRepository>();
 builder.Services.AddScoped<INoteService, NotesService>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
@@ -19,6 +22,22 @@ using (var scope = app.Services.CreateScope())
 {
     await NoteDbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<NoteDbContext>());
 }
+
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    var exception = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
+    var isInvalidCode = exception is InvalidLookupCodeException;
+    context.Response.StatusCode = isInvalidCode ? StatusCodes.Status400BadRequest : StatusCodes.Status500InternalServerError;
+    context.Response.ContentType = "application/problem+json";
+    var problem = new ProblemDetails
+    {
+        Status = context.Response.StatusCode,
+        Title = isInvalidCode ? "Invalid lookup code" : "An unexpected error occurred.",
+        Detail = isInvalidCode ? exception!.Message : "The request could not be completed.",
+        Instance = context.Request.Path
+    };
+    await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken: context.RequestAborted);
+}));
 
 app.UseHttpsRedirection();
 app.MapControllers();

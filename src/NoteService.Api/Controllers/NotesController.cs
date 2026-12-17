@@ -9,10 +9,13 @@ namespace NoteService.Api.Controllers;
 public sealed class NotesController(INoteService notes) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<NoteResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<NoteResponse>>> GetAll(CancellationToken cancellationToken) =>
         Ok(await notes.GetAllAsync(cancellationToken));
 
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(NoteResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<NoteResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var note = await notes.GetByIdAsync(id, cancellationToken);
@@ -20,6 +23,8 @@ public sealed class NotesController(INoteService notes) : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(typeof(NoteResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<NoteResponse>> Create(NoteRequest request, CancellationToken cancellationToken)
     {
         var note = await notes.CreateAsync(request, cancellationToken);
@@ -27,6 +32,9 @@ public sealed class NotesController(INoteService notes) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(NoteResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<NoteResponse>> Replace(Guid id, NoteRequest request, CancellationToken cancellationToken)
     {
         var note = await notes.ReplaceAsync(id, request, cancellationToken);
@@ -34,6 +42,9 @@ public sealed class NotesController(INoteService notes) : ControllerBase
     }
 
     [HttpPatch("{id:guid}")]
+    [ProducesResponseType(typeof(NoteResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<NoteResponse>> Patch(Guid id, NotePatchRequest request, CancellationToken cancellationToken)
     {
         var note = await notes.PatchAsync(id, request, cancellationToken);
@@ -41,6 +52,8 @@ public sealed class NotesController(INoteService notes) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken) =>
         await notes.DeleteAsync(id, cancellationToken) ? NoContent() : NotFound();
 }
