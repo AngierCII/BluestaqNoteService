@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using NoteService.Api.ApiModels;
 using NoteService.Api.Services;
@@ -5,7 +6,8 @@ using NoteService.Api.Services;
 namespace NoteService.Api.Controllers;
 
 [ApiController]
-[Route("api")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}")]
 public sealed class LookupsController(INoteService notes) : ControllerBase
 {
     [HttpGet("note-types")]

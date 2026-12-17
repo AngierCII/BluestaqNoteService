@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using NoteService.Api.ApiModels;
 using NoteService.Api.Services;
@@ -5,7 +6,8 @@ using NoteService.Api.Services;
 namespace NoteService.Api.Controllers;
 
 [ApiController]
-[Route("api/notes")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/notes")]
 public sealed class NotesController(INoteService notes) : ControllerBase
 {
     [HttpGet]

@@ -16,13 +16,15 @@ public sealed class NotesApiTests
         using var factory = CreateFactory("Development", databasePath);
         using var client = factory.CreateClient();
 
-        var seeded = await client.GetFromJsonAsync<List<NoteResponse>>("/api/notes");
+        var seeded = await client.GetFromJsonAsync<List<NoteResponse>>("/api/v1/notes");
         Assert.NotNull(seeded);
         Assert.True(seeded.Count >= 5);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/note-types")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/note-groups")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/note-types")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/note-groups")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/notes")).StatusCode);
 
         var openApi = await client.GetStringAsync("/openapi/v1.json");
+        Assert.Contains("/api/v1/notes", openApi);
         Assert.Contains("\"GENERAL\"", openApi);
         Assert.Contains("\"PERSONAL\"", openApi);
         Assert.Contains("\"examples\"", openApi);
@@ -31,23 +33,23 @@ public sealed class NotesApiTests
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/scalar/v1")).StatusCode);
 
         var request = new NoteRequest("Integration title", "Integration content", "GENERAL", "PERSONAL");
-        var createResponse = await client.PostAsJsonAsync("/api/notes", request);
+        var createResponse = await client.PostAsJsonAsync("/api/v1/notes", request);
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
         var created = await createResponse.Content.ReadFromJsonAsync<NoteResponse>();
         Assert.NotNull(created);
         Assert.Equal("GENERAL", created.NoteTypeCode);
 
-        var invalidResponse = await client.PostAsJsonAsync("/api/notes", request with { NoteTypeCode = "INVALID" });
+        var invalidResponse = await client.PostAsJsonAsync("/api/v1/notes", request with { NoteTypeCode = "INVALID" });
         Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
         Assert.Equal("application/problem+json", invalidResponse.Content.Headers.ContentType?.MediaType);
 
-        var replaceResponse = await client.PutAsJsonAsync($"/api/notes/{created.Id}", request with { Title = "Replaced" });
+        var replaceResponse = await client.PutAsJsonAsync($"/api/v1/notes/{created.Id}", request with { Title = "Replaced" });
         Assert.Equal(HttpStatusCode.OK, replaceResponse.StatusCode);
-        var patchResponse = await client.PatchAsJsonAsync($"/api/notes/{created.Id}", new NotePatchRequest("Patched", null, null, null));
+        var patchResponse = await client.PatchAsJsonAsync($"/api/v1/notes/{created.Id}", new NotePatchRequest("Patched", null, null, null));
         Assert.Equal(HttpStatusCode.OK, patchResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/notes/{created.Id}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/notes/{created.Id}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/notes/{created.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/v1/notes/{created.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/v1/notes/{created.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/api/v1/notes/{created.Id}")).StatusCode);
     }
 
     [Fact]

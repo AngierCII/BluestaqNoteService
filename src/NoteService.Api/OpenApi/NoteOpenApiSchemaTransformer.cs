@@ -13,12 +13,12 @@ public sealed class NoteOpenApiSchemaTransformer : IOpenApiSchemaTransformer
         if (propertyName == "noteTypeCode")
         {
             schema.Enum = [JsonValue.Create("GENERAL"), JsonValue.Create("TASK"), JsonValue.Create("IDEA")];
-            schema.Description = "A valid note type code. See GET /api/note-types.";
+            schema.Description = "A valid note type code. See GET /api/v1/note-types.";
         }
         else if (propertyName == "noteGroupCode")
         {
             schema.Enum = [JsonValue.Create("PERSONAL"), JsonValue.Create("WORK"), JsonValue.Create("SHARED")];
-            schema.Description = "A valid note group code. See GET /api/note-groups.";
+            schema.Description = "A valid note group code. See GET /api/v1/note-groups.";
         }
 
         var modelType = context.JsonTypeInfo?.Type;
