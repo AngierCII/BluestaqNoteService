@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using NoteService.Api.ApiModels;
@@ -44,6 +45,14 @@ public sealed class NotesApiTests
         var invalidResponse = await client.PostAsJsonAsync("/api/v1/notes", request with { NoteTypeCode = "INVALID" });
         Assert.Equal(HttpStatusCode.BadRequest, invalidResponse.StatusCode);
         Assert.Equal("application/problem+json", invalidResponse.Content.Headers.ContentType?.MediaType);
+        var invalidProblem = await invalidResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(invalidProblem);
+        Assert.Contains("The note type code is not valid.", invalidProblem.Errors[nameof(NoteRequest.NoteTypeCode)]);
+
+        var missingTitleResponse = await client.PostAsJsonAsync("/api/v1/notes", request with { Title = " " });
+        Assert.Equal(HttpStatusCode.BadRequest, missingTitleResponse.StatusCode);
+        var emptyPatchResponse = await client.PatchAsJsonAsync($"/api/v1/notes/{created.Id}", new NotePatchRequest(null, null, null, null));
+        Assert.Equal(HttpStatusCode.BadRequest, emptyPatchResponse.StatusCode);
 
         var replaceResponse = await client.PutAsJsonAsync($"/api/v1/notes/{created.Id}", request with { Title = "Replaced" });
         Assert.Equal(HttpStatusCode.OK, replaceResponse.StatusCode);

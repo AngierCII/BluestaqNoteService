@@ -3,15 +3,19 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 // using Microsoft.Identity.Web;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using NoteService.Api.ApiModels;
 using NoteService.Api.Data;
 using NoteService.Api.OpenApi;
 using NoteService.Api.Services;
+using NoteService.Api.Validation;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.AddService<FluentValidationFilter>());
+builder.Services.AddScoped<FluentValidationFilter>();
 // Enable after registering an Entra ID application and setting the AzureAd configuration.
 // builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 //     .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
@@ -35,6 +39,8 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<NoteDbContext>("database", tags: ["ready"]);
 builder.Services.AddScoped<INoteRepository, NoteRepository>();
 builder.Services.AddScoped<INoteService, NotesService>();
+builder.Services.AddScoped<IValidator<NoteRequest>, NoteRequestValidator>();
+builder.Services.AddScoped<IValidator<NotePatchRequest>, NotePatchRequestValidator>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

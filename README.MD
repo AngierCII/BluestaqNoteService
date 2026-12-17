@@ -9,6 +9,7 @@ NoteService is a .NET 11 controller-based REST API for creating and managing not
 - `tests/NoteService.IntegrationTests` exercises the HTTP endpoints using a real SQLite database.
 - Notes reference `NoteType` and `NoteGroup` lookups by code in the API. Database lookup rows use short identifiers and include code, name, description, and audit metadata.
 - The database is initialized and seeded with lookup values and at least five example notes when the service starts.
+- FluentValidation runs through an MVC action filter; invalid create/update/patch requests return `ValidationProblemDetails`.
 - In Development, OpenAPI JSON and Scalar UI are enabled. Browse to the service root to open Scalar.
 
 ## Run locally
@@ -38,5 +39,5 @@ The API listens on the URLs shown by ASP.NET Core. In Development, use the base 
 
 - Add assembly versioning and additional OpenAPI examples.
 - Enable the commented OAuth 2.0 authentication and authorization wiring with Microsoft Entra ID after provisioning a tenant and API registration; endpoints are currently anonymous.
-- Add FluentValidation and structured Serilog logging.
+- Add structured Serilog logging.
 - Add paging for large result sets, stronger audit identity, team ownership, OpenTelemetry integration (for example Azure Application Insights), and caching/performance improvements.
