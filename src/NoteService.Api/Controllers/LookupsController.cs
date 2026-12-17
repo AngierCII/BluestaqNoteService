@@ -1,4 +1,5 @@
 using Asp.Versioning;
+// using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NoteService.Api.ApiModels;
 using NoteService.Api.Services;
@@ -6,6 +7,7 @@ using NoteService.Api.Services;
 namespace NoteService.Api.Controllers;
 
 [ApiController]
+// [Authorize]
 [ApiVersion(1.0)]
 [Route("api/v{version:apiVersion}")]
 public sealed class LookupsController(INoteService notes) : ControllerBase

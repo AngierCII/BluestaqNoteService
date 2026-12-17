@@ -1,5 +1,7 @@
 using Asp.Versioning;
+// using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+// using Microsoft.Identity.Web;
 using Microsoft.EntityFrameworkCore;
 using NoteService.Api.Data;
 using NoteService.Api.OpenApi;
@@ -9,6 +11,10 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+// Enable after registering an Entra ID application and setting the AzureAd configuration.
+// builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+//     .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
+// builder.Services.AddAuthorization();
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);
@@ -51,6 +57,8 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken: context.RequestAborted);
 }));
 
+// app.UseAuthentication();
+// app.UseAuthorization();
 app.UseHttpsRedirection();
 app.MapControllers();
 

@@ -35,6 +35,6 @@ The API listens on the URLs shown by ASP.NET Core. In Development, use the base 
 ## Planned future enhancements
 
 - Add assembly versioning and additional OpenAPI examples.
-- Enable OAuth 2.0 authentication and authorization with Microsoft Entra ID (currently disabled).
+- Enable the commented OAuth 2.0 authentication and authorization wiring with Microsoft Entra ID after provisioning a tenant and API registration; endpoints are currently anonymous.
 - Add FluentValidation, structured Serilog logging, and health monitoring.
 - Add paging for large result sets, stronger audit identity, team ownership, OpenTelemetry integration (for example Azure Application Insights), and caching/performance improvements.
