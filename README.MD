@@ -31,10 +31,12 @@ The API listens on the URLs shown by ASP.NET Core. In Development, use the base 
 | DELETE | `/api/v1/notes/{id}` | Delete a note |
 | GET | `/api/v1/note-types` | List note type codes |
 | GET | `/api/v1/note-groups` | List note group codes |
+| GET | `/health/live` | Process liveness check |
+| GET | `/health/ready` | Database readiness check |
 
 ## Planned future enhancements
 
 - Add assembly versioning and additional OpenAPI examples.
 - Enable the commented OAuth 2.0 authentication and authorization wiring with Microsoft Entra ID after provisioning a tenant and API registration; endpoints are currently anonymous.
-- Add FluentValidation, structured Serilog logging, and health monitoring.
+- Add FluentValidation and structured Serilog logging.
 - Add paging for large result sets, stronger audit identity, team ownership, OpenTelemetry integration (for example Azure Application Insights), and caching/performance improvements.

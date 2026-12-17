@@ -21,6 +21,8 @@ public sealed class NotesApiTests
         Assert.True(seeded.Count >= 5);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/note-types")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/v1/note-groups")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/health/live")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/health/ready")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/notes")).StatusCode);
 
         var openApi = await client.GetStringAsync("/openapi/v1.json");

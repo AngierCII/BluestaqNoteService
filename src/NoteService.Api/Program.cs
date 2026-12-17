@@ -1,5 +1,6 @@
 using Asp.Versioning;
 // using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 // using Microsoft.Identity.Web;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +31,8 @@ builder.Services.AddOpenApi(options => options.AddSchemaTransformer<NoteOpenApiS
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContext<NoteDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Notes") ?? "Data Source=notes.db"));
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<NoteDbContext>("database", tags: ["ready"]);
 builder.Services.AddScoped<INoteRepository, NoteRepository>();
 builder.Services.AddScoped<INoteService, NotesService>();
 builder.Services.AddProblemDetails();
@@ -61,6 +64,8 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 // app.UseAuthorization();
 app.UseHttpsRedirection();
 app.MapControllers();
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
 if (app.Environment.IsDevelopment())
 {
