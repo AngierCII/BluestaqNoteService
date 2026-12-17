@@ -11,9 +11,13 @@ using NoteService.Api.OpenApi;
 using NoteService.Api.Services;
 using NoteService.Api.Validation;
 using Scalar.AspNetCore;
+using Serilog;
+using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.UseSerilog((context, loggerConfiguration) =>
+    loggerConfiguration.ReadFrom.Configuration(context.Configuration));
 builder.Services.AddControllers(options => options.Filters.AddService<FluentValidationFilter>());
 builder.Services.AddScoped<FluentValidationFilter>();
 // Enable after registering an Entra ID application and setting the AzureAd configuration.
@@ -50,19 +54,32 @@ using (var scope = app.Services.CreateScope())
     await NoteDbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<NoteDbContext>());
 }
 
+app.UseSerilogRequestLogging();
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var exception = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
     var isInvalidCode = exception is InvalidLookupCodeException;
+    var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
+    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("NoteService.ExceptionHandler");
+    if (isInvalidCode)
+    {
+        logger.LogWarning(exception, "Request rejected due to an invalid lookup code. TraceId: {TraceId}", traceId);
+    }
+    else
+    {
+        logger.LogError(exception, "Unhandled request exception. TraceId: {TraceId}", traceId);
+    }
+
     context.Response.StatusCode = isInvalidCode ? StatusCodes.Status400BadRequest : StatusCodes.Status500InternalServerError;
     context.Response.ContentType = "application/problem+json";
     var problem = new ProblemDetails
     {
         Status = context.Response.StatusCode,
         Title = isInvalidCode ? "Invalid lookup code" : "An unexpected error occurred.",
-        Detail = isInvalidCode ? exception!.Message : "The request could not be completed.",
+        Detail = $"Check the service logs using reference ID '{traceId}'.",
         Instance = context.Request.Path
     };
+    problem.Extensions["traceId"] = traceId;
     await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken: context.RequestAborted);
 }));
 
